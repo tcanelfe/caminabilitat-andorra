@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caminabilitat Andorra la Vella · Tiago Canelas</title>
+  <meta name="description" content="Primera anàlisi sistemàtica de la caminabilitat urbana d'Andorra la Vella. 54 rutes auditades, 184 segments, evidència científica i recomanacions per a municipis." />
+  <meta property="og:title" content="Caminabilitat Andorra la Vella" />
+  <meta property="og:description" content="És Andorra la Vella una ciutat amiga de la gent gran?" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#1a2744', dark: '#0f1a30', mid: '#243660' },
+            teal: { DEFAULT: '#00A87A', light: '#00d496', dark: '#007a58' },
+            crimson: '#e63946',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"DM Serif Display"', 'Georgia', 'serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    * { scroll-behavior: smooth; box-sizing: border-box; }
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-36px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(36px); transition: opacity 0.7s ease-out, transform 0.7s ease-out; }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}.d5{transition-delay:.5s}
+    #navbar { transition: background 0.4s, box-shadow 0.4s; }
+    #navbar.scrolled { background: rgba(15,26,48,0.97); box-shadow: 0 2px 28px rgba(0,0,0,0.4); backdrop-filter: blur(16px); }
+    .gradient-text { background: linear-gradient(135deg,#00A87A 0%,#00d496 45%,#5b8dee 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .accent-line { width: 48px; height: 4px; background: #00A87A; border-radius: 2px; flex-shrink: 0; }
+    .card-lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .card-lift:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,0.28); }
+    .stat-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; background: linear-gradient(90deg,#00A87A,#00d496); border-radius: 3px; width: 0; transition: width 1.4s cubic-bezier(0.16,1,0.3,1); }
+    .science-quote { border-left: 3px solid #00A87A; padding-left: 1.25rem; font-style: italic; color: rgba(255,255,255,0.6); }
+    .grid-bg { background-image: linear-gradient(rgba(0,168,122,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,168,122,0.06) 1px,transparent 1px); background-size: 56px 56px; }
+    .bg-hero { background: radial-gradient(ellipse at 15% 60%,rgba(0,168,122,0.18) 0%,transparent 55%),radial-gradient(ellipse at 85% 15%,rgba(61,90,153,0.22) 0%,transparent 50%),#0c1526; }
+    .photo-overlay { background: linear-gradient(to top, rgba(15,26,48,0.95) 0%, rgba(15,26,48,0.3) 60%, transparent 100%); }
+    .shock-number { font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 900; line-height: 1; }
+    /* Shiny iframe */
+    .shiny-frame { width: 100%; height: 620px; border: none; border-radius: 1rem; }
+    @media(max-width:640px) { .shiny-frame { height: 480px; } }
+  </style>
+</head>
+<body class="bg-navy text-white font-sans overflow-x-hidden">
+
+<!-- ══ NAV ══ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 px-6 py-4">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-teal flex items-center justify-center flex-shrink-0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <span class="font-semibold text-sm opacity-90 tracking-wide">Caminabilitat · Andorra</span>
+    </div>
+    <div class="hidden md:flex items-center gap-7 text-sm text-white/65">
+      <a href="#evidencia" class="hover:text-teal transition-colors">Evidència</a>
+      <a href="#metode" class="hover:text-teal transition-colors">Mètode</a>
+      <a href="#resultats" class="hover:text-teal transition-colors">Resultats</a>
+      <a href="#recomanacions" class="hover:text-teal transition-colors">Recomanacions</a>
+      <a href="#mapa" class="px-4 py-2 bg-teal rounded-full text-white font-medium hover:bg-teal-light transition-colors">Mapa interactiu ↗</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="relative min-h-screen flex flex-col justify-center overflow-hidden bg-hero">
+  <div class="absolute inset-0 grid-bg opacity-60"></div>
+  <div class="absolute bottom-0 left-0 right-0 opacity-10">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none" fill="none" class="w-full" style="height:120px">
+      <path d="M0 60 Q360 0 720 60 Q1080 120 1440 60 L1440 120 L0 120Z" fill="#00A87A"/>
+    </svg>
+  </div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-6 pt-28 pb-20">
+    <div class="max-w-4xl">
+      <div class="reveal flex items-center gap-3 mb-8">
+        <div class="accent-line"></div>
+        <span class="text-teal text-xs font-semibold tracking-widest uppercase">Recerca en Salut Urbana &nbsp;·&nbsp; Andorra la Vella &nbsp;·&nbsp; 2024–2025</span>
+      </div>
+      <h1 class="reveal d1 font-display text-5xl sm:text-6xl md:text-7xl leading-tight mb-8">
+        És Andorra la Vella<br/>
+        <span class="gradient-text">una ciutat amiga<br/>de la gent gran?</span>
+      </h1>
+      <p class="reveal d2 text-lg md:text-xl text-white/55 max-w-2xl leading-relaxed mb-12">
+        Primera anàlisi sistemàtica de la caminabilitat urbana del Principat. 11 dies de treball de camp, 110 residents majors consultats, i dades objectives sobre cada carrer d'Andorra la Vella.
+      </p>
+
+      <!-- Real stats -->
+      <div class="reveal d3 flex flex-wrap gap-10 mb-12">
+        <div>
+          <div class="text-4xl font-bold text-teal counter" data-target="54">0</div>
+          <div class="text-xs text-white/40 mt-1 uppercase tracking-wide">Rutes auditades</div>
+        </div>
+        <div class="w-px bg-white/10 hidden sm:block"></div>
+        <div>
+          <div class="text-4xl font-bold text-teal counter" data-target="184">0</div>
+          <div class="text-xs text-white/40 mt-1 uppercase tracking-wide">Segments de carrer</div>
+        </div>
+        <div class="w-px bg-white/10 hidden sm:block"></div>
+        <div>
+          <div class="text-4xl font-bold text-teal counter" data-target="139">0</div>
+          <div class="text-xs text-white/40 mt-1 uppercase tracking-wide">Creuaments analitzats</div>
+        </div>
+        <div class="w-px bg-white/10 hidden sm:block"></div>
+        <div>
+          <div class="text-4xl font-bold text-teal counter" data-target="110">0</div>
+          <div class="text-xs text-white/40 mt-1 uppercase tracking-wide">Residents consultats</div>
+        </div>
+      </div>
+
+      <div class="reveal d4 flex flex-wrap gap-4">
+        <a href="#resultats" class="px-7 py-3.5 bg-teal rounded-full text-white font-semibold hover:bg-teal-light transition-all hover:shadow-lg hover:shadow-teal/30 hover:-translate-y-0.5">
+          Veure els resultats ↓
+        </a>
+        <a href="#mapa" class="px-7 py-3.5 border border-white/20 rounded-full text-white/75 font-medium hover:border-teal hover:text-teal transition-all">
+          Explorar el mapa ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 animate-bounce opacity-40">
+    <span class="text-xs tracking-widest text-white/50 uppercase">Scroll</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+  </div>
+</section>
+
+<!-- ══ THE PROBLEM ══ -->
+<section class="py-24 px-6" style="background:linear-gradient(180deg,#0c1526 0%,#1a2744 100%)">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+    <div>
+      <div class="reveal flex items-center gap-3 mb-6">
+        <div class="accent-line"></div>
+        <span class="text-teal text-xs font-semibold tracking-widest uppercase">El repte</span>
+      </div>
+      <h2 class="reveal font-display text-4xl md:text-5xl leading-tight mb-6">El disseny urbà<br/>determina com envellim</h2>
+      <p class="reveal text-white/55 text-lg leading-relaxed mb-5">
+        Andorra la Vella té <strong class="text-white/80">4.913 persones majors de 65 anys</strong> — el 17% de la parròquia. Necessiten poder caminar per mantenir la salut física, la connexió social i l'autonomia personal.
+      </p>
+      <p class="reveal text-white/55 text-lg leading-relaxed">
+        Voreres estretes, pendents pronunciats, creuaments mal senyalitzats, absència d'ombra: el disseny de l'espai públic té un impacte directe sobre qui pot sortir de casa i amb quina freqüència.
+      </p>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="reveal d1 card-lift bg-white/5 border border-white/10 rounded-2xl p-6">
+        <div class="text-4xl font-bold text-teal mb-2">30%</div>
+        <p class="text-white/55 text-sm leading-relaxed">reducció de mortalitat associada a l'activitat física regular en persones grans</p>
+        <div class="mt-4 text-xs text-white/25">Stamatakis et al., 2022</div>
+      </div>
+      <div class="reveal d2 card-lift bg-white/5 border border-white/10 rounded-2xl p-6">
+        <div class="text-4xl font-bold text-crimson mb-2">20%</div>
+        <p class="text-white/55 text-sm leading-relaxed">diferència en passos diaris entre barris amb alta i baixa caminabilitat</p>
+        <div class="mt-4 text-xs text-white/25">Van Dyck et al., meta-anàlisi</div>
+      </div>
+      <div class="reveal d3 card-lift bg-white/5 border border-white/10 rounded-2xl p-6 col-span-2">
+        <div class="text-4xl font-bold text-white/60 mb-2">17.5%</div>
+        <p class="text-white/55 text-sm leading-relaxed">de la població d'Andorra la Vella té 65 anys o més. A tota Europa, aquesta xifra arribarà al 25% l'any 2050. La caminabilitat urbana és una urgència de salut pública.</p>
+        <div class="mt-4 text-xs text-white/25">Cens Andorra · Eurostat 2024</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PHOTO STRIP ══ -->
+<section class="py-0">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-0" style="height:260px">
+    <div class="relative overflow-hidden">
+      <img src="images/micro1.jpg" alt="Auditoria de camp - vorera" class="w-full h-full object-cover" loading="lazy"/>
+      <div class="absolute inset-0 photo-overlay"></div>
+    </div>
+    <div class="relative overflow-hidden">
+      <img src="images/micro2.jpg" alt="Auditoria de camp - creuament" class="w-full h-full object-cover" loading="lazy"/>
+      <div class="absolute inset-0 photo-overlay"></div>
+    </div>
+    <div class="relative overflow-hidden">
+      <img src="images/Encreuaments.jpeg" alt="Creuaments analitzats" class="w-full h-full object-cover" loading="lazy"/>
+      <div class="absolute inset-0 photo-overlay"></div>
+    </div>
+    <div class="relative overflow-hidden">
+      <img src="images/micro4.jpg" alt="Auditoria de camp - carrer" class="w-full h-full object-cover" loading="lazy"/>
+      <div class="absolute inset-0 photo-overlay"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SCIENTIFIC EVIDENCE ══ -->
+<section id="evidencia" class="py-24 px-6 bg-white/[0.02]">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-16">
+      <div class="reveal flex items-center justify-center gap-3 mb-6">
+        <div class="accent-line"></div>
+        <span class="text-teal text-xs font-semibold tracking-widest uppercase">Evidència científica</span>
+        <div class="accent-line"></div>
+      </div>
+      <h2 class="reveal font-display text-4xl md:text-5xl mb-4">La ciència és clara</h2>
+      <p class="reveal text-white/45 text-lg max-w-xl mx-auto">Dècades de recerca en salut pública estableixen una relació robusta entre l'entorn construït i la salut de la població.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="reveal d1 card-lift bg-navy-dark/70 border border-white/10 rounded-2xl p-8">
+        <div class="w-11 h-11 rounded-xl bg-teal/15 border border-teal/25 flex items-center justify-center mb-6">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00A87A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <h3 class="font-semibold text-lg mb-3">Salut física</h3>
+        <p class="text-white/50 text-sm leading-relaxed mb-5">Els barris caminables estan directament associats a nivells més alts d'activitat física en persones grans. Caminar és l'exercici més accessible i el que major impacte té sobre la salut cardiovascular i la longevitat.</p>
+        <blockquote class="science-quote text-sm">"Older adults in more walkable neighborhoods spend significantly more time out of home."</blockquote>
+        <div class="mt-4 text-xs text-white/25">PMC 2024 · GPS-derived mobility study</div>
+      </div>
+      <div class="reveal d2 card-lift bg-navy-dark/70 border border-white/10 rounded-2xl p-8">
+        <div class="w-11 h-11 rounded-xl bg-teal/15 border border-teal/25 flex items-center justify-center mb-6">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00A87A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <h3 class="font-semibold text-lg mb-3">Funció cognitiva</h3>
+        <p class="text-white/50 text-sm leading-relaxed mb-5">L'exposició a entorns urbans caminables s'associa amb una millor funció cognitiva i menor risc de deteriorament en adults majors. Entorns estimulants i actius protegeixen el cervell.</p>
+        <blockquote class="science-quote text-sm">"Neighborhood built environment significantly affects cognitive function in older adults."</blockquote>
+        <div class="mt-4 text-xs text-white/25">BMC Geriatrics 2024 · Systematic review</div>
+      </div>
+      <div class="reveal d3 card-lift bg-navy-dark/70 border border-white/10 rounded-2xl p-8">
+        <div class="w-11 h-11 rounded-xl bg-teal/15 border border-teal/25 flex items-center justify-center mb-6">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00A87A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3 class="font-semibold text-lg mb-3">Connexió social</h3>
+        <p class="text-white/50 text-sm leading-relaxed mb-5">Els barris caminables faciliten el contacte social informal, reduint l'aïllament de la gent gran i millorant el benestar mental. Carrers transitables signifiquen veïns que es troben.</p>
+        <blockquote class="science-quote text-sm">"Walkable environments provide more opportunities for physical activity and social engagement."</blockquote>
+        <div class="mt-4 text-xs text-white/25">BMC Public Health 2025 · Springer Nature</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ METHOD ══ -->
+<section id="metode" class="py-24 px-6" style="background:linear-gradient(180deg,rgba(0,168,122,0.04) 0%,transparent 100%)">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-16">
+      <div class="reveal flex items-center justify-center gap-3 mb-6">
+        <div class="accent-line"></div>
+        <span class="text-teal text-xs font-semibold tracking-widest uppercase">Metodologia</span>
+        <div class="accent-line"></div>
+      </div>
+      <h2 class="reveal font-display text-4xl md:text-5xl mb-4">Com ho hem mesurat</h2>
+      <p class="reveal text-white/45 text-lg max-w-2xl mx-auto">Hem aplicat el sistema <strong class="text-white/70">MAPS Global</strong> — l'eina de referència internacional per auditar la qualitat peatonal dels carrers — combinat amb un índex de caminabilitat adaptat al context específic d'Andorra la Vella.</p>
+    </div>
+
+    <!-- Methodology summary — plain language -->
+    <div class="reveal bg-navy-dark/50 border border-teal/15 rounded-2xl p-8 md:p-10 mb-10">
+      <div class="grid md:grid-cols-2 gap-10">
+        <div>
+          <div class="text-teal text-xs font-semibold tracking-widest uppercase mb-3">Índex Micro — Auditoria de carrer</div>
+          <p class="text-white/60 text-sm leading-relaxed mb-4">Un equip d'auditoria va recórrer a peu <strong class="text-white/80">54 rutes</strong> per tota la parròquia, avaluant cada segment de carrer en quatre dimensions: infraestructura peatonal, disseny de l'entorn, creuaments i seguretat, i estètica. En total, <strong class="text-white/80">184 segments</strong> i <strong class="text-white/80">139 creuaments</strong>, cobrint el <strong class="text-white/80">68% de la xarxa viaria</strong> d'Andorra la Vella.</p>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span class="text-white/45">Infraestructura peatonal</span><span class="text-teal font-mono">40 ítems</span></div>
+              <div class="stat-bar"><div class="stat-bar-fill" data-width="78"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span class="text-white/45">Disseny i entorn</span><span class="text-teal font-mono">35 ítems</span></div>
+              <div class="stat-bar"><div class="stat-bar-fill" data-width="65"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span class="text-white/45">Creuaments i seguretat</span><span class="text-teal font-mono">28 ítems</span></div>
+              <div class="stat-bar"><div class="stat-bar-fill" data-width="52"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1.5"><span class="text-white/45">Estètica i social</span><span class="text-teal font-mono">20 ítems</span></div>
+              <div class="stat-bar"><div class="stat-bar-fill" data-width="37"></div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="text-teal text-xs font-semibold tracking-widest uppercase mb-3">Índex Macro — WIAS · Escala de barri</div>
+          <p class="text-white/60 text-sm leading-relaxed mb-5">El WIAS (<em>Walkability Index for Andorra Study</em>) combina quatre factors a escala de barri en una única puntuació comparable: densitat de població, pendent del terreny, barreja d'usos del sòl, i connectivitat de la xarxa de carrers. Cada hexàgon de 200m del mapa té la seva puntuació.</p>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3 p-3 bg-white/5 rounded-xl"><div class="w-2.5 h-2.5 rounded-full bg-teal flex-shrink-0"></div><span class="text-white/60 text-sm">Densitat de població</span></div>
+            <div class="flex items-center gap-3 p-3 bg-white/5 rounded-xl"><div class="w-2.5 h-2.5 rounded-full bg-indigo-400 flex-shrink-0"></div><span class="text-white/60 text-sm">Pendent del terreny (topografia)</span></div>
+            <div class="flex items-center gap-3 p-3 bg-white/5 rounded-xl"><div class="w-2.5 h-2.5 rounded-full bg-teal flex-shrink-0"></div><span class="text-white/60 text-sm">Barreja d'usos del sòl</span></div>
+            <div class="flex items-center gap-3 p-3 bg-white/5 rounded-xl"><div class="w-2.5 h-2.5 rounded-full bg-indigo-400 flex-shrink-0"></div><span class="text-white/60 text-sm">Connectivitat de la xarxa de carrers</span></div>
+          </div>
+          <div class="mt-4 text-xs text-white/30 italic">Fiabilitat inter-observador (ICC): 0.75–0.99</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5D Model — moved here from evidence section -->
+    <div class="reveal bg-navy-dark/40 border border-white/10 rounded-2xl p-8">
+      <div class="flex flex-col md:flex-row gap-10 items-start">
+        <div class="md:w-1/3">
+          <div class="text-teal text-xs font-semibold tracking-widest uppercase mb-3">Marc conceptual</div>
+          <h3 class="font-display text-2xl mb-3">El model 5D</h3>
+          <p class="text-white/50 text-sm leading-relaxed">La recerca internacional en caminabilitat agrupa els factors de l'entorn urbà en cinc dimensions. El nostre estudi les incorpora totes en els dos índexs.</p>
+        </div>
+        <div class="md:w-2/3 grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div class="bg-white/5 rounded-xl p-4"><div class="text-xl mb-2">📍</div><div class="font-semibold text-sm mb-1">Densitat</div><div class="text-white/40 text-xs">Concentració d'usos i residents per unitat d'àrea</div></div>
+          <div class="bg-white/5 rounded-xl p-4"><div class="text-xl mb-2">🏙</div><div class="font-semibold text-sm mb-1">Diversitat</div><div class="text-white/40 text-xs">Barreja d'usos: residencial, comercial, serveis</div></div>
+          <div class="bg-white/5 rounded-xl p-4"><div class="text-xl mb-2">📐</div><div class="font-semibold text-sm mb-1">Disseny</div><div class="text-white/40 text-xs">Qualitat de voreres, creuaments, mobiliari urbà</div></div>
+          <div class="bg-white/5 rounded-xl p-4"><div class="text-xl mb-2">🎯</div><div class="font-semibold text-sm mb-1">Destinació</div><div class="text-white/40 text-xs">Accessibilitat a serveis, comerços i equipaments</div></div>
+          <div class="bg-white/5 rounded-xl p-4 col-span-2 sm:col-span-1"><div class="text-xl mb-2">🚌</div><div class="font-semibold text-sm mb-1">Distància al transport</div><div class="text-white/40 text-xs">Proximitat a parades de bus i connexions</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ RESULTS ══ -->
+<section id="resultats" class="py-24 px-6 bg-white/[0.02]">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-16">
+      <div class="reveal flex items-center justify-center gap-3 mb-6">
+        <div class="accent-line"></div>
+        <span class="text-teal text-xs font-semibold tracking-widest uppercase">Resultats</span>
+        <div class="accent-line"></div>
+      </div>
+      <h2 class="reveal font-display text-4xl md:text-5xl mb-4">Què hem trobat</h2>
+    </div>
+
+    <!-- SHOCK STATS — the most impactful numbers -->
+    <div class="reveal grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
+      <div class="bg-gradient-to-br from-crimson/15 to-crimson/5 border border-crimson/30 rounded-2xl p-8 text-center">
+        <div class="shock-number text-crimson">3%</div>
+        <div class="text-white/70 mt-3 font-medium">dels trams de carrer<br/>té ombra suficient</div>
+        <div class="mt-3 text-xs text-white/30">Crítica per a la gent gran a l'estiu</div>
+      </div>
+      <div class="bg-gradient-to-br from-crimson/15 to-crimson/5 border border-crimson/30 rounded-2xl p-8 text-center">
+        <div class="shock-number text-crimson">49%</div>
+        <div class="text-white/70 mt-3 font-medium">dels creuaments<br/>necessita millores</div>
+        <div class="mt-3 text-xs text-white/30">139 creuaments auditats</div>
+      </div>
+      <div class="bg-gradient-to-br from-teal/15 to-teal/5 border border-teal/30 rounded-2xl p-8 text-center">
+        <div class="shock-number text-teal">86%</div>
+        <div class="text-white/70 mt-3 font-medium">dels carrers és<br/>acceptable o bo</div>
+        <div class="mt-3 text-xs text-white/30">L'estructura és sòlida. Els detalls fallen.</div>
+      </div>
+    </div>
+
+    <!-- MAP + Key finding side by side -->
+    <div class="reveal grid md:grid-cols-2 gap-8 mb-12">
+      <!-- Audited routes map -->
+      <div class="relative rounded-2xl overflow-hidden border border-white/10" style="min-height:320px">
+        <img src="images/rutes_map.jpg" alt="Mapa de les rutes auditades a Andorra la Vella" class="w-full h-full object-cover" loading="lazy" style="min-height:320px"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-navy-dark/90 via-transparent to-transparent"></div>
+        <div class="absolute bottom-0 left-0 right-0 p-6">
+          <div class="text-teal text-xs font-semibold tracking-widest uppercase mb-1">68% de la xarxa viaria</div>
+          <div class="font-semibold">Mapa de les 54 rutes auditades</div>
+          <div class="text-white/50 text-sm mt-1">Cobertura territorial d'Andorra la Vella</div>
+        </div>
+      </div>
+
+      <!-- Key finding -->
+      <div class="bg-gradient-to-br from-teal/10 to-transparent border border-teal/20 rounded-2xl p-8 flex flex-col justify-center">
+        <div class="text-teal text-xs font-semibold tracking-widest uppercase mb-3">Troballa principal</div>
+        <h3 class="font-display text-3xl mb-5">El Centre Històric és el millor; Comella i Margineda, el pitjor</h3>
+        <p class="text-white/60 leading-relaxed text-sm mb-6">
+          L'eix comercial i administratiu del Centre mostra la millor caminabilitat: alta densitat, barreja d'usos, molts creuaments i transport públic accessible. Les zones de <strong class="text-white/80">Comella i Margineda</strong> presenten els valors significativament inferiors, principalment per pendents pronunciats, baixa densitat d'interseccions i ús del sòl dispers.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="h-14 rounded-xl flex items-center justify-center gap-2 text-sm font-medium" style="background:rgba(230,57,70,0.2);border:1px solid rgba(230,57,70,0.4)"><span>🔴</span><span class="text-crimson">Comella · Margineda</span></div>
+          <div class="h-14 rounded-xl flex items-center justify-center gap-2 text-sm font-medium" style="background:rgba(251,146,60,0.15);border:1px solid rgba(251,146,60,0.3)"><span>🟠</span><span class="text-orange-400">Guillemó alt</span></div>
+          <div class="h-14 rounded-xl flex items-center justify-center gap-2 text-sm font-medium" style="background:rgba(234,179,8,0.15);border:1px solid rgba(234,179,8,0.3)"><span>🟡</span><span class="text-yellow-400">Santa Coloma</span></div>
+          <div class="h-14 rounded-xl flex items-center justify-center gap-2 text-sm font-medium" style="background:rgba(0,168,122,0.2);border:1px solid rgba(0,168,122,0.4)"><span>🟢</span><span class="text-teal">Centre Històric</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shade image + finding -->
+    <div class="reveal grid md:grid-cols-2 gap-8 mb-10">
+      <div class="bg-navy-dark/60 border border-white/10 rounded-2xl p-8 flex flex-col justify-center order-2 md:order-1">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-3 h-3 rounded-full bg-crimson flex-shrink-0"></div>
+          <span class="text-xs font-semibold text-crimson uppercase tracking-wide">Punt crític · Ombra</span>
+        </div>
+        <h4 class="font-display text-2xl mb-3">Només el 3% dels carrers té ombra suficient</h4>
+        <p class="text-white/50 text-sm leading-relaxed mb-4">Gairebé tots els carrers d'Andorra la Vella pateixen manca d'ombra. Un 36% no té cap element d'ombra. Per a una persona gran, caminar per un carrer assolellat a l'estiu no és un inconvenient: és un risc de salut real.</p>
+        <div class="flex gap-6 text-sm">
+          <div><div class="text-2xl font-bold text-crimson">36%</div><div class="text-white/40 text-xs mt-0.5">sense cap ombra</div></div>
+          <div><div class="text-2xl font-bold text-yellow-400">61%</div><div class="text-white/40 text-xs mt-0.5">ombra insuficient</div></div>
+          <div><div class="text-2xl font-bold text-teal">3%</div><div class="text-white/40 text-xs mt-0.5">ombra adequada</div></div>
+        </div>
+      </div>
+      <div class="relative rounded-2xl overflow-hidden order-1 md:order-2" style="min-height:260px">
+        <img src="images/Ombra ALV.jpeg" alt="Anàlisi de l'ombra a Andorra la Vella" class="w-full h-full object-cover" loading="lazy" style="min-height:260px"/>
+        <div class="absolute inset-0 bg-gradient-to-t from-navy-dark/70 to-transparent"></div>
+        <div class="absolute bottom-4 left-4 text-xs text-white/50">Anàlisi de cobertura d'ombra · ALV · 2024</div>
+      </div>
+    </div>
+
+    <!-- Remaining findings -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="reveal d1 card-lift bg-navy-dark/60 border border-white/10 rounded-2xl p-6">
+        <div class="flex items-center gap-2 mb-4"><div class="w-3 h-3 rounded-full bg-crimson flex-shrink-0"></div><span class="text-xs font-semibold text-crimson uppercase tracking-wide">Punt crític</span></div>
+        <h4 class="font-semibold mb-2">Pendents i accessibilitat</h4>
+        <p class="text-white/45 text-sm leading-relaxed">El relleu d'Andorra la Vella genera desnivells significatius. Les zones de Comella i Guillemó alt concentren els pitjors valors, amb pendents que superen els estàndards d'accessibilitat universal.</p>
+      </div>
+      <div class="reveal d2 card-lift bg-navy-dark/60 border border-white/10 rounded-2xl p-6">
+        <div class="flex items-center gap-2 mb-4"><div class="w-3 h-3 rounded-full bg-yellow-400 flex-shrink-0"></div><span class="text-xs font-semibold text-yellow-400 uppercase tracking-wide">Àrea de millora</span></div>
+        <h4 class="font-semibold mb-2">Creuaments i senyalització</h4>
+        <p class="text-white/45 text-sm leading-relaxed">El 49% dels creuaments necessita millores. Els de major trànsit mostren deficiències en temps de semàfor, senyalització sonora i amplada dels passos de vianants.</p>
+      </div>
+      <div class="reveal d3 card-lift bg-navy-dark/60 border border-white/10 rounded-2xl p-6">
+        <div class="flex items-center gap-2 mb-4"><div class="w-3 h-3 rounded-full bg-teal flex-shrink-0"></div><span class="text-xs font-semibold text-teal uppercase tracking-wide">Fortalesa</span></div>
+        <h4 class="font-semibold mb-2">Barreja d'usos al centre</h4>
+        <p class="text-white/45 text-sm leading-relaxed">L'eix comercial i administratiu presenta una bona barreja de serveis accessibles a peu. L'estructura urbana del centre afavoreix la mobilitat activa i redueix la dependència del vehicle privat.</p>
+      </div>
+      <div class="reveal d4 card-lift bg-navy-dark/60 border border-white/10 rounded-2xl p-6">
+        <div class="flex items-center gap-2 mb-4"><div class="w-3 h-3 rounded-full bg-teal flex-shrink-0"></div><span class="text-xs font-semibold text-teal uppercase tracking-wide">Fortalesa</span></div>
+        <h4 class="font-semibold mb-2">El 50% de la gent gran viu en zones caminables</h4>
+        <p class="text-white/45 text-sm leading-relaxed">La meitat de les persones majors de 65 anys viu a les zones amb millor puntuació macro. L'estructura és bona — però la qualitat microescalar (ombra, creuaments) ha de millorar perquè aquesta avantatge sigui real.</p>
+      </div>
+      <div class="reveal d5 card-lift bg-navy-dark/60 border border-white/10 rounded-2xl p-6">
+        <div class="flex items-center gap-2 mb-4"><div class="w-3 h-3 rounded-full bg-white/30 flex-shrink-0"></div><span class="text-xs font-semibold text-white/50 uppercase tracking-wide">Participació ciutadana</span></div>
+        <h4 class="font-semibold mb-2">110 residents majors van participar</h4>
+        <p class="text-white/45 text-sm leading-relaxed">5 taules rodones (2 a Santa Coloma, 2 a Andorra la Vella, 1 a la Margineda) i 10 entrevistes en profunditat. Les prioritats dels propis residents van ser usades per ponderar les variables del sistema de mesura.</p>
+      </div>
+      <div class="reveal card-lift bg-navy-dark/60 border border-white/10 rounded-2xl p-6">
+        <div class="flex items-center gap-2 mb-4"><div class="w-3 h-3 rounded-full bg-white/30 flex-shrink-0"></div><span class="text-xs font-semibold text-white/50 uppercase tracking-wide">Correlació clau</span></div>
+        <h4 class="font-semibold mb-2">Trànsit vs. caminabilitat</h4>
+        <p class="text-white/45 text-sm leading-relaxed">L'anàlisi d'intensitat mitjana diària (IMD) vs. puntuació micro revela que el trànsit elevat no implica necessàriament pitjor caminabilitat, però penalitza la percepció de seguretat dels vianants.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ RECOMMENDATIONS ══ -->
+<section id="recomanacions" class="py-24 px-6" style="background:linear-gradient(180deg,#0c1526 0%,#1a2744 100%)">
+  <div class="max-w-6xl mx-auto grid md:grid-cols-5 gap-16 items-start">
+    <div class="md:col-span-2">
+      <div class="reveal flex items-center gap-3 mb-6">
+        <div class="accent-line"></div>
+        <span class="text-teal text-xs font-semibold tracking-widest uppercase">Per als municipis</span>
+      </div>
+      <h2 class="reveal font-display text-4xl md:text-5xl leading-tight mb-6">Recomanacions de política</h2>
+      <p class="reveal text-white/50 leading-relaxed mb-5">Basades en les evidències de camp, la literatura científica internacional i les prioritats expressades pels propis residents en les taules rodones.</p>
+      <p class="reveal text-white/50 leading-relaxed mb-8">Les intervencions més cost-efectives no requereixen grans inversions: sovint es tracta de millores en senyalització, arbrat i mobiliari urbà amb impacte immediat.</p>
+      <!-- Explicit ask -->
+      <div class="reveal bg-teal/10 border border-teal/30 rounded-2xl p-6">
+        <div class="font-semibold mb-2 text-teal">Interessats en els resultats?</div>
+        <p class="text-white/55 text-sm leading-relaxed mb-4">Sol·liciteu una presentació personalitzada per al vostre Comú amb els resultats específics de la vostra zona.</p>
+        <a href="mailto:tiagodavid.canelas@universitatcarlemany.com?subject=Sol·licitud de presentació Caminabilitat Andorra" class="inline-flex items-center gap-2 px-5 py-2.5 bg-teal rounded-full text-white text-sm font-semibold hover:bg-teal-light transition-all">
+          Sol·licitar una presentació →
+        </a>
+      </div>
+    </div>
+
+    <div class="md:col-span-3 space-y-4">
+      <div class="reveal d1 card-lift bg-white/5 border border-white/10 hover:border-teal/25 rounded-2xl p-6 flex gap-5">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-crimson/15 border border-crimson/30 flex items-center justify-center text-xs font-mono text-crimson">01</div>
+        <div>
+          <div class="flex items-center gap-2 mb-2"><div class="w-2 h-2 rounded-full bg-crimson"></div><span class="text-xs text-white/35">Alta prioritat · impacte immediat</span></div>
+          <h4 class="font-semibold mb-2">Programa de millora de creuaments</h4>
+          <p class="text-white/45 text-sm leading-relaxed">El 49% dels creuaments necessita millores. Revisió sistemàtica prioritzant temps de semàfor, rampes d'accessibilitat i senyalització sonora — especialment a les zones amb major concentració de persones grans.</p>
+        </div>
+      </div>
+      <div class="reveal d2 card-lift bg-white/5 border border-white/10 hover:border-teal/25 rounded-2xl p-6 flex gap-5">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-crimson/15 border border-crimson/30 flex items-center justify-center text-xs font-mono text-crimson">02</div>
+        <div>
+          <div class="flex items-center gap-2 mb-2"><div class="w-2 h-2 rounded-full bg-crimson"></div><span class="text-xs text-white/35">Alta prioritat · baix cost</span></div>
+          <h4 class="font-semibold mb-2">Pla d'arbrat i cobertura d'ombra</h4>
+          <p class="text-white/45 text-sm leading-relaxed">Amb el 97% dels carrers sense ombra adequada, incrementar la coberta arbòria és la millora amb major impacte sobre la percepció de confort i la seguretat tèrmica de la gent gran.</p>
+        </div>
+      </div>
+      <div class="reveal d3 card-lift bg-white/5 border border-white/10 hover:border-teal/25 rounded-2xl p-6 flex gap-5">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-yellow-400/15 border border-yellow-400/30 flex items-center justify-center text-xs font-mono text-yellow-400">03</div>
+        <div>
+          <div class="flex items-center gap-2 mb-2"><div class="w-2 h-2 rounded-full bg-yellow-400"></div><span class="text-xs text-white/35">Prioritat mitjana</span></div>
+          <h4 class="font-semibold mb-2">Auditoria d'accessibilitat universal</h4>
+          <p class="text-white/45 text-sm leading-relaxed">Mapeig exhaustiu dels segments que no compleixen els estàndards d'accessibilitat universal, amb un pla plurianual de remedació basat en flux peatonal i concentració de persones grans.</p>
+        </div>
+      </div>
+      <div class="reveal d4 card-lift bg-white/5 border border-white/10 hover:border-teal/25 rounded-2xl p-6 flex gap-5">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-yellow-400/15 border border-yellow-400/30 flex items-center justify-center text-xs font-mono text-yellow-400">04</div>
+        <div>
+          <div class="flex items-center gap-2 mb-2"><div class="w-2 h-2 rounded-full bg-yellow-400"></div><span class="text-xs text-white/35">Prioritat mitjana</span></div>
+          <h4 class="font-semibold mb-2">Zones 30 en carrers residencials</h4>
+          <p class="text-white/45 text-sm leading-relaxed">Implementació de zones 30 km/h en els corredors peatonals prioritaris identificats, especialment a les transicions entre el centre i les àrees residencials de Santa Coloma i Guillemó.</p>
+        </div>
+      </div>
+      <div class="reveal d5 card-lift bg-white/5 border border-white/10 hover:border-teal/25 rounded-2xl p-6 flex gap-5">
+        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-teal/15 border border-teal/30 flex items-center justify-center text-xs font-mono text-teal">05</div>
+        <div>
+          <div class="flex items-center gap-2 mb-2"><div class="w-2 h-2 rounded-full bg-teal"></div><span class="text-xs text-white/35">Planificació a llarg termini</span></div>
+          <h4 class="font-semibold mb-2">Pla Nacional de Caminabilitat d'Andorra</h4>
+          <p class="text-white/45 text-sm leading-relaxed">Marc normatiu per al Principat que estableixi estàndards mínims per a tots els comuns, alineat amb el programa OMS Ciutats Amigues de la Gent Gran i el Decenni d'Envelliment Saludable de les Nacions Unides.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ INTERACTIVE MAP ══ -->
+<section id="mapa" class="py-24 px-6" style="background:linear-gradient(135deg,rgba(0,168,122,0.08) 0%,rgba(26,39,68,1) 50%,rgba(61,90,153,0.10) 100%)">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-12">
+      <div class="reveal flex items-center justify-center gap-3 mb-6">
+        <div class="accent-line"></div>
+        <span class="text-teal text-xs font-semibold tracking-widest uppercase">Dades obertes</span>
+        <div class="accent-line"></div>
+      </div>
+      <h2 class="reveal font-display text-4xl md:text-5xl mb-4">Exploreu les dades</h2>
+      <p class="reveal text-white/50 text-lg max-w-2xl mx-auto">Totes les dades de l'estudi disponibles en un mapa interactiu. Filtreu per variable, zona i índex. Veieu exactament quins carrers necessiten atenció prioritària.</p>
+    </div>
+
+    <!-- Embedded Shiny map -->
+    <div class="reveal mb-8">
+      <div class="bg-navy-dark/60 border border-teal/20 rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-3 h-3 rounded-full bg-crimson"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
+            <div class="w-3 h-3 rounded-full bg-teal"></div>
+            <span class="text-white/50 text-sm ml-2">Mapa interactiu de caminabilitat — Andorra la Vella</span>
+          </div>
+          <a href="https://gdarspaces.shinyapps.io/caminabilitat_andorra/" target="_blank" rel="noopener" class="text-xs text-teal hover:text-teal-light transition-colors flex items-center gap-1">
+            Obrir a pantalla completa ↗
+          </a>
+        </div>
+        <iframe
+          src="https://gdarspaces.shinyapps.io/caminabilitat_andorra/"
+          class="shiny-frame"
+          title="Mapa interactiu de caminabilitat Andorra la Vella"
+          loading="lazy"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+
+    <!-- Map feature chips -->
+    <div class="reveal grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+      <div class="bg-white/5 border border-white/10 rounded-xl p-4"><div class="text-2xl mb-2">🗺</div><div class="font-semibold text-white/75 mb-1">Mapa de calor</div><div class="text-white/35 text-xs">Puntuació per segment de carrer</div></div>
+      <div class="bg-white/5 border border-white/10 rounded-xl p-4"><div class="text-2xl mb-2">📊</div><div class="font-semibold text-white/75 mb-1">Anàlisi de bretxa</div><div class="text-white/35 text-xs">Gent gran × caminabilitat</div></div>
+      <div class="bg-white/5 border border-white/10 rounded-xl p-4"><div class="text-2xl mb-2">📈</div><div class="font-semibold text-white/75 mb-1">Correlació IMD</div><div class="text-white/35 text-xs">Trànsit vs. puntuació micro</div></div>
+      <div class="bg-white/5 border border-white/10 rounded-xl p-4"><div class="text-2xl mb-2">🔍</div><div class="font-semibold text-white/75 mb-1">Explorador</div><div class="text-white/35 text-xs">Variables i subescales</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer class="py-14 px-6 border-t border-white/10">
+  <div class="max-w-6xl mx-auto">
+    <!-- Researcher card -->
+    <div class="reveal bg-navy-dark/50 border border-white/10 rounded-2xl p-8 mb-10">
+      <div class="grid md:grid-cols-3 gap-8 items-center">
+        <div class="md:col-span-2">
+          <div class="text-teal text-xs font-semibold tracking-widest uppercase mb-3">Investigador principal</div>
+          <h3 class="font-display text-2xl mb-3">Tiago Canelas, PhD</h3>
+          <p class="text-white/50 text-sm leading-relaxed mb-4">
+            Investigador en salut geoespacial especialitzat en l'impacte de l'entorn construït sobre la salut de la població. Director de Recerca a la Universitat Carlemany (Andorra) i Senior Research Associate a la Universitat de Cambridge (MRC-Epidemiology). Voluntari expert en cartografia humanitària a MapAction.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-white/60">Universitat Carlemany</span>
+            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-white/60">University of Cambridge</span>
+            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-white/60">MapAction</span>
+            <span class="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-white/60">MAPS Global</span>
+          </div>
+        </div>
+        <div class="text-sm text-white/40 space-y-3">
+          <div><div class="text-white/60 font-medium mb-1">Finançament</div>Govern d'Andorra<br/>Ajuts de temàtica andorrana<br/>Ref. APTA022-AND/2023 · 10.000 €</div>
+          <div><div class="text-white/60 font-medium mb-1">Contacte</div>
+            <a href="mailto:tiagodavid.canelas@universitatcarlemany.com" class="text-teal hover:text-teal-light transition-colors">tiagodavid.canelas@<br/>universitatcarlemany.com</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-sm text-white/25">
+      <span>© 2025 Tiago Canelas · Universitat Carlemany</span>
+      <span>Dades: GPKG · UTM zona 31N · Andorra la Vella · 2024–2025 · MAPS Global (Cain et al.)</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60), { passive: true });
+
+  // Reveal + stat bars via IntersectionObserver
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('visible');
+      e.target.querySelectorAll('.stat-bar-fill').forEach(b => { b.style.width = b.dataset.width + '%'; });
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => io.observe(el));
+
+  // Counter animation
+  function countUp(el, target, ms = 1000) {
+    const start = performance.now();
+    const tick = t => {
+      const p = Math.min((t - start) / ms, 1);
+      el.textContent = Math.floor((1 - Math.pow(1 - p, 3)) * target);
+      if (p < 1) requestAnimationFrame(tick); else el.textContent = target;
+    };
+    requestAnimationFrame(tick);
+  }
+  const cio = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting && !e.target.dataset.done) {
+        e.target.dataset.done = '1';
+        countUp(e.target, +e.target.dataset.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.counter').forEach(el => cio.observe(el));
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+</script>
+</body>
+</html>

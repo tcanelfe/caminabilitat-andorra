@@ -1,4 +1,4 @@
-# Caminabilitat Andorra la Vella
+# Website Caminabilitat Andorra la Vella
 
 Landing page for the walkability study of Andorra la Vella.
 
